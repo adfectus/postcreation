@@ -1,0 +1,209 @@
+<?php
+
+/**
+ * Schema format:
+ *  - meta: fields to capture detailed information (stored in data_json)
+ *  - sections: scoring questions grouped by section
+ * Each question: key, label, weight (float)
+ */
+function consulting_schemas(): array {
+  return [
+    1 => [
+      'title' => 'Consulting 1 – Fiche signalétique & état des lieux',
+      'meta' => [
+        ['key'=>'form_type','label'=>'Statut juridique','type'=>'select','options'=>['Auto-entrepreneur','Coopérative','Société','Association','Autre']],
+        ['key'=>'address','label'=>'Adresse','type'=>'textarea'],
+        ['key'=>'gps_lat','label'=>'Latitude','type'=>'text'],
+        ['key'=>'gps_lng','label'=>'Longitude','type'=>'text'],
+        ['key'=>'google_maps','label'=>'Lien Google Maps','type'=>'url'],
+        ['key'=>'authorization_status','label'=>'Autorisations (statut)','type'=>'select','options'=>['Obtenues','En cours','Manquantes','Non applicable']],
+        ['key'=>'authorization_notes','label'=>'Détails autorisations','type'=>'textarea'],
+        ['key'=>'digital_presence','label'=>'Présence digitale (liens)','type'=>'textarea','placeholder'=>'Google Business / Site / Instagram / Facebook / WhatsApp...'],
+        ['key'=>'photos_note','label'=>'Photos (commentaire)','type'=>'textarea'],
+      ],
+      'uploads' => [
+        ['key'=>'photo_local_interieur','label'=>'Photo intérieur local'],
+        ['key'=>'photo_local_exterieur','label'=>'Photo extérieur / façade'],
+        ['key'=>'photo_atelier','label'=>'Photo atelier / production'],
+        ['key'=>'photo_plaque','label'=>'Photo plaque/enseigne'],
+      ],
+      'sections' => [
+        'Signalétique & localisation' => [
+          ['key'=>'coords', 'label'=>'Adresse + coordonnées GPS + Google Maps renseignées', 'weight'=>2.0],
+          ['key'=>'plaque', 'label'=>'Plaque/enseigne signalétique présente et visible', 'weight'=>1.5],
+          ['key'=>'photos', 'label'=>'Photos intérieur/extérieur/atelier disponibles', 'weight'=>1.0],
+        ],
+        'Conformité' => [
+          ['key'=>'autorisations', 'label'=>'Autorisations tracées (obtenues / en cours / manquantes)', 'weight'=>2.0],
+        ],
+        'Activité' => [
+          ['key'=>'etat_activite', 'label'=>'État de l’activité (régularité, continuité)', 'weight'=>2.0],
+          ['key'=>'difficultes', 'label'=>'Difficultés principales identifiées et décrites', 'weight'=>1.5],
+        ],
+        'Présence digitale' => [
+          ['key'=>'digital', 'label'=>'Présence digitale active (Google/Instagram/site) + éléments à jour', 'weight'=>1.5],
+        ],
+      ],
+    ],
+
+    2 => [
+      'title' => 'Consulting 2 – Structuration & conformité opérationnelle',
+      // Consulting 2 doit être léger en écriture : on collecte des informations structurées
+      // et on utilise un scoring QCM (0–4) par rubrique.
+      // L'inventaire matériel est géré par le module Inventaire (codes-barres/scan) – pas de question "inventaire" ici.
+      'meta' => [
+        ['key'=>'nb_employees', 'label'=>'Effectif actuel (nombre)', 'type'=>'number', 'step'=>'1'],
+        ['key'=>'pay_type', 'label'=>'Type de paiement (salaires)', 'type'=>'select', 'options'=>['Espèces','Virement','Mixte','N/A']],
+        ['key'=>'training_count', 'label'=>'Nombre de formations suivies', 'type'=>'number', 'step'=>'1'],
+        ['key'=>'last_training_date', 'label'=>'Date de la dernière formation', 'type'=>'date'],
+        ['key'=>'has_contracts', 'label'=>'Contrats & documents RH disponibles', 'type'=>'select', 'options'=>['Oui','Partiel','Non','N/A']],
+        ['key'=>'fiscal_regime', 'label'=>'Régime / situation fiscale', 'type'=>'select', 'options'=>['Auto-entrepreneur','Coopérative','Société','Informel/Non déclaré']],
+        ['key'=>'tax_regular', 'label'=>'Régularité fiscale', 'type'=>'select', 'options'=>['Régulier','Partiel','Non','NSP']],
+        ['key'=>'credit_status', 'label'=>'Situation crédit / dettes', 'type'=>'select', 'options'=>['Aucun','En cours (OK)','En difficulté','NSP']],
+        ['key'=>'credit_amount', 'label'=>'Montant crédit/dettes (MAD)', 'type'=>'number', 'step'=>'0.01'],
+        ['key'=>'public_procurement_status', 'label'=>'Marchés publics (statut)', 'type'=>'select', 'options'=>['Jamais','En préparation','Soumission en cours','Déjà gagné']],
+        ['key'=>'subcontracting_status', 'label'=>'Contrats / sous-traitance', 'type'=>'select', 'options'=>['Aucun','Informel','Contrats signés','En négociation']],
+        ['key'=>'contacts_sources', 'label'=>'Principales sources de contacts', 'type'=>'text', 'placeholder'=>'Plateforme, province, recommandations…'],
+      ],
+      'sections' => [
+        'Formations & compétences' => [
+          ['key'=>'c2_training_trace', 'label'=>'Traçabilité des formations (attestations, dates, contenus)', 'weight'=>1.5],
+          ['key'=>'c2_training_use', 'label'=>'Adéquation formations ↔ besoins réels du projet', 'weight'=>1.2],
+        ],
+        'RH & organisation' => [
+          ['key'=>'c2_hr_contracts', 'label'=>'Contrats/engagements RH clairs (si effectif)', 'weight'=>1.6],
+          ['key'=>'c2_hr_payroll', 'label'=>'Salaires/paiements suivis (mode, preuves, fréquence)', 'weight'=>1.3],
+        ],
+        'Fiscalité & conformité' => [
+          ['key'=>'c2_tax_docs', 'label'=>'Documents fiscaux disponibles (IF/ICE, déclarations…)', 'weight'=>2.0],
+          ['key'=>'c2_tax_regular', 'label'=>'Régularité déclarative et absence de blocage', 'weight'=>2.0],
+        ],
+        'Crédit & engagements' => [
+          ['key'=>'c2_credit_visibility', 'label'=>'Visibilité des dettes/échéances et plan de paiement', 'weight'=>1.5],
+        ],
+        'Marchés & contrats' => [
+          ['key'=>'c2_public_ready', 'label'=>'Préparation marchés publics (dossier, références, docs)', 'weight'=>1.2],
+          ['key'=>'c2_contracts', 'label'=>'Contractualisation/sous-traitance structurée', 'weight'=>1.0],
+        ],
+        'Réseau & communication' => [
+          ['key'=>'c2_contacts_trace', 'label'=>'Traçabilité des contacts (source, objet, suite donnée)', 'weight'=>1.0],
+        ],
+      ],
+    ],
+
+    3 => [
+      'title' => 'Consulting 3 – Conditions de continuité & besoins',
+      'meta' => [
+        ['key'=>'gender','label'=>'Genre du porteur','type'=>'select','options'=>['Homme','Femme','Autre/NSP']],
+        ['key'=>'work_life','label'=>'Organisation foyer / travail (description)','type'=>'textarea'],
+        ['key'=>'constraints','label'=>'Contraintes majeures (mobilité, garde, santé, etc.)','type'=>'textarea'],
+        ['key'=>'needs_training','label'=>'Besoins formation (priorisés)','type'=>'textarea'],
+        ['key'=>'needs_material','label'=>'Besoins matériel/outils (quantifiés si possible)','type'=>'textarea'],
+        ['key'=>'needs_support','label'=>'Besoins accompagnement/mentorat (type, fréquence)','type'=>'textarea'],
+      ],
+      'sections' => [
+        'Organisation de vie' => [
+          ['key'=>'equilibre', 'label'=>'Organisation viable foyer/travail (planning, solutions)', 'weight'=>2.0],
+          ['key'=>'soutien', 'label'=>'Réseau/dispositif de soutien identifié', 'weight'=>1.5],
+        ],
+        'Besoins & priorisation' => [
+          ['key'=>'besoin_formation', 'label'=>'Besoins formation priorisés et réalistes', 'weight'=>1.0],
+          ['key'=>'besoin_materiel', 'label'=>'Besoins matériel définis et justifiés', 'weight'=>1.0],
+          ['key'=>'besoin_accomp', 'label'=>'Besoin d’accompagnement structuré', 'weight'=>1.0],
+        ],
+      ],
+    ],
+
+    4 => [
+      'title' => 'Consulting 4 – Finances & performance (analytique)',
+      'meta' => [
+        ['key'=>'ca_journalier','label'=>'Chiffre d’affaires journalier (estimation)','type'=>'number','step'=>'0.01'],
+        ['key'=>'ca_mensuel','label'=>'Chiffre d’affaires mensuel (estimation)','type'=>'number','step'=>'0.01'],
+        ['key'=>'panier_moyen','label'=>'Panier moyen (estimation)','type'=>'number','step'=>'0.01'],
+        ['key'=>'investissement_total','label'=>'Investissement total (MAD)','type'=>'number','step'=>'0.01'],
+        ['key'=>'charges_fixes','label'=>'Charges fixes mensuelles (MAD)','type'=>'number','step'=>'0.01'],
+        ['key'=>'charges_variables','label'=>'Charges variables (MAD / %)','type'=>'text'],
+        ['key'=>'cout_revient','label'=>'Méthode coût de revient (notes + exemple)','type'=>'textarea'],
+        ['key'=>'tresorerie_notes','label'=>'Trésorerie (discipline, plan, problèmes)','type'=>'textarea'],
+        ['key'=>'kpi_notes','label'=>'KPIs (rentabilité, qualité, productivité, compétitivité)','type'=>'textarea'],
+      ],
+      'sections' => [
+        'Coûts & marges' => [
+          ['key'=>'couts_fixes', 'label'=>'Charges fixes/variables identifiées et structurées', 'weight'=>2.0],
+          ['key'=>'cout_revient_score', 'label'=>'Coût de revient calculé (au moins pour items clés)', 'weight'=>2.0],
+          ['key'=>'marge', 'label'=>'Marge suivie (brute/nette estimée) et décisions prises', 'weight'=>1.5],
+        ],
+        'Ventes & trésorerie' => [
+          ['key'=>'ca', 'label'=>'CA suivi (jour/mois) avec preuves/estimations cohérentes', 'weight'=>1.5],
+          ['key'=>'tresorerie', 'label'=>'Trésorerie pilotée (plan, discipline caisse)', 'weight'=>2.0],
+        ],
+        'KPI' => [
+          ['key'=>'kpi', 'label'=>'KPIs calculés et utilisés pour piloter', 'weight'=>1.5],
+        ],
+      ],
+    ],
+
+    5 => [
+      'title' => 'Consulting 5 – Management & développement',
+      'meta' => [
+        ['key'=>'client_cible','label'=>'Client cible (description)','type'=>'textarea'],
+        ['key'=>'offre_packs','label'=>'Offre (packs / catalogue)','type'=>'textarea'],
+        ['key'=>'pricing_notes','label'=>'Prix & marge (politique promo, remises)','type'=>'textarea'],
+        ['key'=>'process_notes','label'=>'Process (service/production) & qualité','type'=>'textarea'],
+        ['key'=>'marketing_notes','label'=>'Marketing & vente (canaux, prospection, conversion)','type'=>'textarea'],
+        ['key'=>'conformite_notes','label'=>'Conformité & formalisation (docs, facturation)','type'=>'textarea'],
+        ['key'=>'impact_notes','label'=>'Impact & emploi (suivi)','type'=>'textarea'],
+        ['key'=>'management_notes','label'=>'Gestion & management (rôles, routines, pilotage)','type'=>'textarea'],
+      ],
+      'sections' => [
+        'Marché & offre' => [
+          ['key'=>'marche', 'label'=>'Compréhension du marché et des clients', 'weight'=>1.5],
+          ['key'=>'offre', 'label'=>'Offre claire, différenciée, orientée valeur', 'weight'=>1.5],
+          ['key'=>'prix', 'label'=>'Prix & marge maîtrisés (cohérence, promos)', 'weight'=>1.0],
+        ],
+        'Organisation & process' => [
+          ['key'=>'process', 'label'=>'Maîtrise process (qualité, délais, standardisation)', 'weight'=>1.5],
+          ['key'=>'management', 'label'=>'Gestion/management (routines, rôles, contrôle)', 'weight'=>2.0],
+        ],
+        'Marketing & vente' => [
+          ['key'=>'commercial', 'label'=>'Plan marketing/vente actif et mesuré', 'weight'=>1.5],
+        ],
+        'Conformité & impact' => [
+          ['key'=>'formalisation', 'label'=>'Conformité / formalisation suivies', 'weight'=>1.0],
+          ['key'=>'impact', 'label'=>'Impact/emploi suivis et documentés', 'weight'=>1.0],
+        ],
+      ],
+    ],
+  ];
+}
+
+function consulting_question_keys(int $level): array {
+  $s = consulting_schemas();
+  $keys = [];
+  foreach (($s[$level]['sections'] ?? []) as $section => $qs) {
+    foreach ($qs as $q) $keys[] = $q['key'];
+  }
+  return $keys;
+}
+
+function consulting_question_weights(int $level): array {
+  $s = consulting_schemas();
+  $w = [];
+  foreach (($s[$level]['sections'] ?? []) as $section => $qs) {
+    foreach ($qs as $q) $w[$q['key']] = (float)($q['weight'] ?? 1.0);
+  }
+  return $w;
+}
+
+function consulting_risk_from_pct(float $pct): string {
+  if ($pct >= 70.0) return 'VERT';
+  if ($pct >= 50.0) return 'ORANGE';
+  return 'ROUGE';
+}
+
+function consulting_badge_class(string $risk): string {
+  $r = strtoupper(trim($risk));
+  if ($r === 'VERT') return 'badge bg-success';
+  if ($r === 'ORANGE') return 'badge bg-warning text-dark';
+  return 'badge bg-danger';
+}

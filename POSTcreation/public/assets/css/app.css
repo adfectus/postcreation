@@ -1,0 +1,17 @@
+:root{
+  --app-grad-1:#6c5ce7;
+  --app-grad-2:#00b894;
+  --app-bg:#f6f7fb;
+}
+body{background:var(--app-bg);} 
+.app-navbar{background:linear-gradient(90deg,var(--app-grad-1),var(--app-grad-2));}
+.card{border:0; border-radius:16px; box-shadow:0 6px 18px rgba(18,38,63,.08);} 
+.btn{border-radius:12px;}
+.badge{border-radius:999px;}
+.table> :not(caption) > * > *{padding:.75rem .75rem;}
+.kpi{display:flex;flex-direction:column;gap:.25rem;}
+.kpi .v{font-size:1.15rem;font-weight:700;}
+.kpi .l{color:#6c757d;font-size:.85rem;}
+.small-muted{color:#6c757d;font-size:.85rem;}
+.form-control, .form-select{border-radius:12px;}
+.section-title{font-weight:700; font-size:1rem; margin-top:1rem; margin-bottom:.5rem;}
